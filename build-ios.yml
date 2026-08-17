@@ -1,0 +1,49 @@
+# ============================================================
+# BLE 数据查看器 iOS 版 - 云编译工作流
+# 在 GitHub 仓库页面: Actions -> Build iOS IPA -> Run workflow
+# 云端 macOS 编译完成后会自动打包出未签名 IPA，供下载
+# ============================================================
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build app (unsigned)
+        run: |
+          xcodebuild \
+            -project BleDataViewer.xcodeproj \
+            -scheme BleDataViewer \
+            -configuration Debug \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          cd build/Build/Products/Debug-iphoneos
+          mkdir -p Payload
+          cp -R BleDataViewer.app Payload/
+          zip -r BleDataViewer-unsigned.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: BleDataViewer-unsigned-ipa
+          path: build/Build/Products/Debug-iphoneos/BleDataViewer-unsigned.ipa
+          if-no-files-found: error
