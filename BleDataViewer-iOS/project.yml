@@ -1,0 +1,38 @@
+# XcodeGen 工程配置：在 macOS 上执行 `xcodegen generate` 生成 Xcode 工程
+# 云编译（GitHub Actions）会自动执行，本地有 Mac 的话也可以直接跑
+name: BleDataViewer
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+targets:
+  BleDataViewer:
+    type: application
+    platform: iOS
+    sources:
+      - BleDataViewer
+    info:
+      path: BleDataViewer/Info.plist
+      properties:
+        CFBundleDisplayName: BLE数据查看器
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSBluetoothAlwaysUsageDescription: "需要蓝牙权限以连接血氧仪/制氧机设备并接收实时数据"
+        NSBluetoothPeripheralUsageDescription: "需要蓝牙权限以连接血氧仪/制氧机设备并接收实时数据"
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.bledataviewer
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+    scheme:
+      gatherCoverageData: false
